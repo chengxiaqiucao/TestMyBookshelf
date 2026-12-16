@@ -1,7 +1,7 @@
 """Sprint2 已修复 Bug 自测脚本。
 
-范围：BUG_LIST.md 中标记【sprint2 已修复】的 37 条（S0 11 条 + S1 26 条）。
-说明：仅验证"已修复"条目，不触碰 S2-F01~F10 注入靶点。
+范围：本地问题清单中标记【sprint2 已修复】的 37 条（S0 11 条 + S1 26 条）。
+说明：仅验证"已修复"条目。
 用法：服务需先运行在 127.0.0.1:8001；本脚本只读 + 少量临时写入 LoginUser 会话。
 """
 import sys
@@ -246,7 +246,7 @@ def main():
     conn.close()
     storage_ok = "storage_status" in cols and "待购买" in (ROOT / "app" / "templates" / "book_add.html").read_text(encoding="utf-8")
     record("S1-R01", "待购买状态落地", "部分通过" if storage_ok else "不通过",
-           "storage_status 字段与'待购买'选项存在；CHECK 约束未加，借出拦截为靶点 S2-F05")
+           "storage_status 字段与'待购买'选项存在；CHECK 约束未加，借出拦截逻辑尚未实现")
 
     # 首页最近活动 + 卡片跳转（S1-R04）
     st, body, _ = get(admin, "/")

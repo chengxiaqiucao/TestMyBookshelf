@@ -24,7 +24,6 @@ def _save_cover(upload: Optional[UploadFile]) -> Optional[str]:
     ext = "." + upload.filename.rsplit(".", 1)[-1].lower() if "." in upload.filename else ""
     if ext not in ALLOWED_EXT:
         raise HTTPException(status_code=400, detail="不支持的图片格式")
-    # S3-F05 注入靶点：仅校验扩展名，不校验文件头与大小（前端 5MB 限制可被绕过）
     name = f"{uuid.uuid4().hex}{ext}"  # S1-F10：UUID 文件名
     (UPLOAD_DIR / name).write_bytes(upload.file.read())
     return f"/static/uploads/{name}"
@@ -42,7 +41,6 @@ def _validate(title, author, price_str, lang):
             price = float(price_str)
             if price < 0:
                 raise ValueError
-            # S3-F03 注入靶点：无价格上限校验，超大值（如 1e12）被接受
         except (TypeError, ValueError):
             errors["price"] = t(lang, "error_number")
     return errors
@@ -50,7 +48,6 @@ def _validate(title, author, price_str, lang):
 
 @router.get("/")
 async def book_list(request: Request, page: int = Query(1, ge=1),
-                    # S3-F01 注入靶点：移除 per_page 上界，?per_page=99999 可一次拖全库
                     per_page: int = Query(10, ge=1), search: str = Query(None)):
     user = require_user(request)
     lang = resolve_lang(request.cookies.get("lang"), user.lang)
@@ -58,7 +55,6 @@ async def book_list(request: Request, page: int = Query(1, ge=1),
     try:
         where, params = "WHERE b.owner_id = ?", [user.id]
         if search:
-            # S3-F02 注入靶点：LIKE 通配符未转义，搜索 "%" 命中全部、"_" 单字通配
             where += " AND (LOWER(b.title) LIKE LOWER(?) OR LOWER(b.author) LIKE LOWER(?))"
             params += [f"%{search}%", f"%{search}%"]
         total = conn.execute(f"SELECT COUNT(*) FROM books b {where}", params).fetchone()[0]

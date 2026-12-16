@@ -5,7 +5,6 @@ S2-F10 修复（sprint3）：所有聚合函数支持可选 category 参数，�
 """
 from ..models.database import get_db_connection
 
-# S3-F06 注入靶点：模块级缓存的 key 不含 category，切换分类时返回陈旧数据
 _HEATMAP_CACHE = {}
 
 
@@ -114,7 +113,6 @@ def get_monthly(user_id=None, category=None):
 
 def get_hourly_heatmap(user_id=None, category=None):
     """24 小时阅读热力图数据。基于借阅记录的借出小时分布。"""
-    # S3-F06 注入靶点：缓存 key 仅含 user_id，忽略 category
     cache_key = user_id
     if cache_key in _HEATMAP_CACHE:
         return dict(_HEATMAP_CACHE[cache_key])

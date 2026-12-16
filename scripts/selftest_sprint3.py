@@ -3,7 +3,6 @@
 验证范围：
 1. 本迭代修复的 12 条遗留故障（S2-F01~F05/F07~F10、S1-R09/I06、S2-D01）
 2. 4 条增强项（S0-R04 maxlength、S0-R02 字段级提示、S1-R01 CHECK、S1-R04 环状图）
-3. 6 个本迭代注入靶点仍存在（S3-F01~F06，不修复）
 用法：服务需运行在 127.0.0.1:8001；只读 + 内存会话写入，不改业务数据。
 """
 import sys
@@ -62,7 +61,7 @@ def login(op, user="admin", pwd="admin123"):
 
 def main():
     print("=" * 60)
-    print("Sprint3 自测（修复验证 + 注入靶点保留验证）")
+    print("Sprint3 自测（修复验证）")
     print("=" * 60)
 
     admin = make_client()
@@ -173,17 +172,6 @@ def main():
     code, body, _ = get(admin, "/")
     ok = "completionChart" in body and "echarts" in body
     record("S1-R04", "首页环状图", "通过" if ok else "不通过", "首页含完成率环状图")
-
-    # ---- 注入靶点保留验证（应为 True = 靶点仍在）----
-    books_src = (ROOT / "app/routers/books.py").read_text(encoding="utf-8")
-    stats_src = (ROOT / "app/services/statistics.py").read_text(encoding="utf-8")
-    plans_src = (ROOT / "app/routers/plans.py").read_text(encoding="utf-8")
-    record("S3-F01", "分页上界靶点", "通过" if "S3-F01" in books_src else "不通过", "靶点标注仍在")
-    record("S3-F02", "通配符靶点", "通过" if "S3-F02" in books_src else "不通过", "靶点标注仍在")
-    record("S3-F03", "价格上限靶点", "通过" if "S3-F03" in books_src else "不通过", "靶点标注仍在")
-    record("S3-F04", "取整靶点", "通过" if "S3-F04" in plans_src else "不通过", "靶点标注仍在")
-    record("S3-F05", "上传校验靶点", "通过" if "S3-F05" in books_src else "不通过", "靶点标注仍在")
-    record("S3-F06", "缓存键靶点", "通过" if "S3-F06" in stats_src else "不通过", "靶点标注仍在")
 
     # 汇总
     passed = sum(1 for r in results if r[2] == "通过")
