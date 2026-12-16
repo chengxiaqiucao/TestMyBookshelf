@@ -2,20 +2,57 @@
 {% block content %}
 <h2>{{ t('action_add') }} {{ t('nav_books') }}</h2>
 {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
-<form method="post" action="/books/add" enctype="multipart/form-data" class="was-validated">
- <div class="mb-3"><label>{{ t('book_title') }} *</label><input name="title" class="form-control" required></div>
- <div class="mb-3"><label>{{ t('book_author') }} *</label><input name="author" class="form-control" required></div>
- <div class="mb-3"><label>{{ t('book_publish_date') }}</label><input name="publish_date" type="date" class="form-control"></div>
- <div class="mb-3"><label>{{ t('book_purchase_date') }}</label><input name="purchase_date" type="date" class="form-control"></div>
- <div class="mb-3"><label>{{ t('book_purchaser') }}</label><input name="purchaser" class="form-control"></div>
- <div class="mb-3"><label>{{ t('book_price') }}</label><input name="purchase_price" class="form-control"></div>
- <div class="mb-3"><label>{{ t('book_category') }}</label><input name="category" class="form-control"></div>
- <div class="mb-3"><label>{{ t('book_desc') }}</label><textarea name="description" class="form-control"></textarea></div>
- <div class="mb-3"><label>{{ t('book_cover') }}</label><input name="cover_image" type="file" accept="image/*" class="form-control"></div>
+<form method="post" action="/books/add" enctype="multipart/form-data" id="bookForm" novalidate>
+ <div class="mb-3"><label>{{ t('book_title') }} *</label>
+  <input name="title" id="f-title" class="form-control{% if field_errors and field_errors.title %} is-invalid{% endif %}" maxlength="100" required value="{{ values.title if values else '' }}">
+  <div class="invalid-feedback" id="e-title">{{ field_errors.title if field_errors and field_errors.title else t('error_title_len') }}</div></div>
+ <div class="mb-3"><label>{{ t('book_author') }} *</label>
+  <input name="author" id="f-author" class="form-control{% if field_errors and field_errors.author %} is-invalid{% endif %}" maxlength="50" required value="{{ values.author if values else '' }}">
+  <div class="invalid-feedback" id="e-author">{{ field_errors.author if field_errors and field_errors.author else t('error_author_len') }}</div></div>
+ <div class="mb-3"><label>{{ t('book_publish_date') }}</label><input name="publish_date" type="date" class="form-control" value="{{ values.publish_date if values else '' }}"></div>
+ <div class="mb-3"><label>{{ t('book_purchase_date') }}</label><input name="purchase_date" type="date" class="form-control" value="{{ values.purchase_date if values else '' }}"></div>
+ <div class="mb-3"><label>{{ t('book_purchaser') }}</label><input name="purchaser" class="form-control" value="{{ values.purchaser if values else '' }}"></div>
+ <div class="mb-3"><label>{{ t('book_price') }}</label>
+  <input name="purchase_price" id="f-price" class="form-control{% if field_errors and field_errors.price %} is-invalid{% endif %}" value="{{ values.purchase_price if values else '' }}">
+  <div class="invalid-feedback" id="e-price">{{ field_errors.price if field_errors and field_errors.price else t('error_number') }}</div></div>
+ <div class="mb-3"><label>{{ t('book_category') }}</label><input name="category" class="form-control" value="{{ values.category if values else '' }}"></div>
+ <div class="mb-3"><label>{{ t('book_desc') }}</label><textarea name="description" class="form-control">{{ values.description if values else '' }}</textarea></div>
+ <div class="mb-3"><label>{{ t('book_cover') }}</label>
+  <div class="cover-drop" id="coverDrop">
+   <div id="coverPreview" class="cover-preview"></div>
+   <p class="drop-hint mb-0">{{ t('placeholder_drop_cover') }}</p>
+   <small class="text-muted">{{ t('tip_drop_cover') }}</small>
+   <input name="cover_image" id="f-cover" type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="form-control mt-2">
+  </div></div>
  <div class="mb-3"><label>{{ t('book_status') }}</label>
-  <select name="reading_status" class="form-select"><option>待读</option><option>正在读</option><option>已读</option></select></div>
+  <select name="reading_status" class="form-select">
+   {% for s in ['待读','正在读','已读'] %}<option value="{{ s }}" {% if values and values.reading_status==s %}selected{% endif %}>{{ disp(s) }}</option>{% endfor %}
+  </select></div>
  <div class="mb-3"><label>{{ t('book_storage') }}</label>
-  <select name="storage_status" class="form-select"><option>在库</option><option>待购买</option><option>借入</option><option>借出</option><option>归档</option></select></div>
+  <select name="storage_status" class="form-select">
+   {% for s in ['在库','待购买','借入','借出','归档'] %}<option value="{{ s }}" {% if values and values.storage_status==s %}selected{% endif %}>{{ disp(s) }}</option>{% endfor %}
+  </select></div>
  <button class="btn btn-primary">{{ t('action_save') }}</button>
 </form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var drop = document.getElementById('coverDrop');
+  var input = document.getElementById('f-cover');
+  var preview = document.getElementById('coverPreview');
+  function show(file){
+    if(!file) return;
+    if(file.size > 5*1024*1024){ alert('{{ t("tip_drop_cover") }}'); return; }
+    var reader = new FileReader();
+    reader.onload = function(e){ preview.innerHTML = '<img src="'+e.target.result+'" alt="cover">'; };
+    reader.readAsDataURL(file);
+    var dt = new DataTransfer(); dt.items.add(file); input.files = dt.files;
+  }
+  drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('dragover'); });
+  drop.addEventListener('dragleave', function(){ drop.classList.remove('dragover'); });
+  drop.addEventListener('drop', function(e){ e.preventDefault(); drop.classList.remove('dragover'); if(e.dataTransfer.files.length) show(e.dataTransfer.files[0]); });
+  input.addEventListener('change', function(){ if(input.files.length) show(input.files[0]); });
+})();
+</script>
 {% endblock %}

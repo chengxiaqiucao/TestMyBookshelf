@@ -1,15 +1,16 @@
-# 个人图书管理系统 - Sprint2
+# 个人图书管理系统 - Sprint3
 
 测试练习项目：按 Scrum 迭代演进，每迭代一个分支，含功能改进与故意注入的测试靶点。
 
-## 当前版本（Sprint2）
+## 当前版本（Sprint3）
 
-- 用户系统：注册/登录、bcrypt 密码哈希、会话管理、数据隔离
-- 图书管理：CRUD、分页、模糊搜索、封面上传（UUID 文件名）
-- 借阅管理：借出/归还/超期标记/借阅历史
-- 阅读计划：计划与任务管理、进度自动联动
-- 统计：ECharts 图表、CSV 导出、24 小时热力图、WebSocket 实时推送
-- 中英文支持：界面双语、日期与货币本地化
+- 用户系统：注册/登录、bcrypt 密码哈希、会话管理（登录刷新会话 ID）、数据隔离
+- 图书管理：CRUD、分页、模糊搜索、封面拖拽上传（UUID 文件名）、字段级校验提示
+- 借阅管理：借出/归还/超期标记/借阅历史、待购买拦截、库存状态联动
+- 阅读计划：计划与任务管理、进度自动联动、任务看板拖拽
+- 统计：ECharts 图表、CSV 导出（UTF-8 BOM）、24 小时热力图、分类筛选、WebSocket 实时推送
+- 中英文支持：全模板双语（零硬编码中文）、日期与货币本地化
+- 首页：完成率环状图、最近活动、WebSocket 实时刷新
 
 ## 环境与启动
 
@@ -27,7 +28,7 @@ set SECRET_KEY=your-secret           # Windows CMD
 python run.py
 ```
 
-访问 `http://127.0.0.1:8000`，默认账号 `admin / admin123`（首次启动自动初始化）。
+访问 `http://127.0.0.1:8001`，默认账号 `admin / admin123`（首次启动自动初始化）。
 
 可选环境变量：`CORS_ORIGINS`（逗号分隔白名单）、`DEBUG`、`ACCESS_TOKEN_EXPIRE_MINUTES`。
 
@@ -45,7 +46,7 @@ app/
   templates_helpers.py 模板渲染
   ws.py              WebSocket 推送
   templates/         Jinja2 模板
-migrations/          sprint1.sql / sprint2.sql（幂等迁移）
+migrations/          sprint1.sql / sprint2.sql / sprint3.sql（幂等迁移）
 scripts/             初始化脚本
 documents/           各迭代需求文档
 BUG_LIST.md          本地 Bug 清单（不推送远端）

@@ -1,19 +1,64 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>{{ plan.book_title }}</h2>
-<p>计划人：{{ plan.planner }} ｜ 状态：{{ plan.status }} ｜ 进度：{{ plan.progress }}%</p>
+<p>{{ t('plan_planner') }}: {{ plan.planner }} ｜ {{ t('plan_status') }}: {{ disp(plan.status) }} ｜ {{ t('plan_progress') }}: {{ plan.progress }}%</p>
 <p>{{ plan.description or '' }}</p>
-<h4>任务</h4>
-<ul class="list-group mb-3">
-{% for t in tasks %}<li class="list-group-item d-flex justify-content-between">
- <span>{{ t.title }} <span class="badge bg-secondary">{{ t.status }}</span></span>
- <form method="post" action="/plans/{{ plan.id }}/task/{{ t.id }}/update">
-  <input type="hidden" name="status" value="已完成"><button class="btn btn-sm btn-success">完成</button></form>
-</li>{% else %}<li class="list-group-item text-muted">暂无任务</li>{% endfor %}
-</ul>
+
+<h4 class="mt-4">{{ t('plan_tasks') }} · {{ t('action_timeline') }}</h4>
+<div class="kanban row g-3" id="kanban">
+ {% for col in ['未开始','进行中','已完成'] %}
+ <div class="col-md-4">
+  <div class="kanban-col card h-100" data-status="{{ col }}">
+   <div class="card-header">{{ disp(col) }}</div>
+   <div class="card-body kanban-drop">
+    {% for task in tasks if task.status == col %}
+    <div class="kanban-card card mb-2" draggable="true" data-task-id="{{ task.id }}">
+     <div class="card-body p-2">
+      <div>{{ task.title }}</div>
+      {% if task.executor %}<small class="text-muted">{{ task.executor }}</small>{% endif %}
+      <form method="post" action="/plans/{{ plan.id }}/task/{{ task.id }}/update" class="kanban-complete mt-1">
+       <input type="hidden" name="status" value="已完成">
+       <button class="btn btn-sm btn-success">{{ t('plan_complete') }}</button>
+      </form>
+     </div>
+    </div>
+    {% endfor %}
+   </div>
+  </div>
+ </div>
+ {% endfor %}
+</div>
+
+<h4 class="mt-4">{{ t('action_add') }} {{ t('plan_tasks') }}</h4>
 <form method="post" action="/plans/{{ plan.id }}/task/add" class="row g-2">
- <div class="col"><input name="title" class="form-control" placeholder="任务标题" required></div>
- <div class="col"><input name="executor" class="form-control" placeholder="执行人"></div>
+ <div class="col"><input name="title" class="form-control" placeholder="{{ t('plan_task_title') }}" required></div>
+ <div class="col"><input name="executor" class="form-control" placeholder="{{ t('plan_executor') }}"></div>
  <div class="col"><button class="btn btn-primary">{{ t('action_add') }}</button></div>
 </form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var cards = document.querySelectorAll('.kanban-card');
+  var cols = document.querySelectorAll('.kanban-drop');
+  var dragged = null;
+  cards.forEach(function(c){
+    c.addEventListener('dragstart', function(){ dragged = c; });
+    c.addEventListener('dragend', function(){ dragged = null; });
+  });
+  cols.forEach(function(col){
+    col.addEventListener('dragover', function(e){ e.preventDefault(); col.classList.add('dragover'); });
+    col.addEventListener('dragleave', function(){ col.classList.remove('dragover'); });
+    col.addEventListener('drop', function(e){
+      e.preventDefault(); col.classList.remove('dragover');
+      if(!dragged) return;
+      var status = col.parentElement.getAttribute('data-status');
+      var taskId = dragged.getAttribute('data-task-id');
+      var fd = new FormData(); fd.append('status', status);
+      fetch('/plans/{{ plan.id }}/task/' + taskId + '/update', {method:'POST', body:fd})
+        .then(function(){ location.reload(); });
+    });
+  });
+})();
+</script>
 {% endblock %}

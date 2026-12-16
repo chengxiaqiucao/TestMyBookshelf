@@ -1,10 +1,9 @@
-"""借阅管理（需求 1.2；注入 S2-F02/F03/F04/F05 靶点）。
+"""借阅管理（需求 1.2；S2-F02/F03/F04/F05 已于 sprint3 修复）。
 
-靶点说明（均不在需求文档中）：
-- S2-F02: get_loan() 不校验 owner_id，水平越权。
-- S2-F03: return_book() 不同步图书 storage_status。
-- S2-F04: 超期判定用 >= 边界错误。
-- S2-F05: 借出时未校验"待购买"状态。
+- S2-F02: get_loan() 已加入 owner_id 校验。
+- S2-F03: return_book() 已同步图书 storage_status。
+- S2-F04: 超期判定改为 >（应还当天不超期）。
+- S2-F05: 借出时拦截"待购买"状态。
 """
 from datetime import date, timedelta
 
@@ -20,10 +19,10 @@ router = APIRouter()
 
 
 def _is_overdue(loan) -> bool:
-    """S2-F04 注入靶点：应还日期当天即判为超期（应为 > 而非 >=）。"""
+    """S2-F04 修复：应还日期当天不判超期，仅严格晚于应还日期才超期。"""
     if loan["return_date"]:
-        return date.fromisoformat(str(loan["return_date"])[:10]) >= date.fromisoformat(str(loan["due_date"])[:10])
-    return date.today() >= date.fromisoformat(str(loan["due_date"])[:10])
+        return date.fromisoformat(str(loan["return_date"])[:10]) > date.fromisoformat(str(loan["due_date"])[:10])
+    return date.today() > date.fromisoformat(str(loan["due_date"])[:10])
 
 
 @router.get("/")
@@ -41,9 +40,11 @@ async def loan_list(request: Request):
 
 @router.get("/{loan_id}")
 async def get_loan(loan_id: int, request: Request):
-    # ---- S2-F02 注入靶点：缺少 owner_id 校验，水平越权 ----
+    user = require_user(request)
+    # S2-F02 修复：加入 owner_id 校验，杜绝水平越权
     rows = execute_query(
-        "SELECT l.*, b.title FROM loans l JOIN books b ON b.id = l.book_id WHERE l.id = ?", (loan_id,))
+        "SELECT l.*, b.title FROM loans l JOIN books b ON b.id = l.book_id "
+        "WHERE l.id = ? AND l.owner_id = ?", (loan_id, user.id))
     if not rows:
         raise HTTPException(status_code=404, detail="借阅记录不存在")
     return dict(rows[0])
@@ -52,10 +53,12 @@ async def get_loan(loan_id: int, request: Request):
 @router.post("/{book_id}/loan")
 async def borrow_book(book_id: int, request: Request, borrower: str = Form(...), days: int = Form(30)):
     user = require_user(request)
-    rows = execute_query("SELECT id, storage_status FROM books WHERE id = ?", (book_id,))
+    rows = execute_query("SELECT id, storage_status FROM books WHERE id = ? AND owner_id = ?", (book_id, user.id))
     if not rows:
         raise HTTPException(status_code=404, detail="图书不存在")
-    # ---- S2-F05 注入靶点：未拦截"待购买"状态 ----
+    # S2-F05 修复：拦截"待购买"与"借出"状态
+    if rows[0]["storage_status"] == "待购买":
+        raise HTTPException(status_code=400, detail="待购买图书不可借出")
     if rows[0]["storage_status"] == "借出":
         raise HTTPException(status_code=400, detail="图书已借出")
 
@@ -77,6 +80,7 @@ async def return_book(loan_id: int, request: Request):
     loan = rows[0]
     execute_update("UPDATE loans SET return_date = ?, status = '已归还', updated_at = datetime('now') WHERE id = ?",
                    (date.today().isoformat(), loan_id))
-    # ---- S2-F03 注入靶点：缺少下方这行，图书状态未恢复 ----
-    # execute_update("UPDATE books SET storage_status = '在库' WHERE id = ?", (loan["book_id"],))
+    # S2-F03 修复：归还后同步将图书状态恢复为"在库"
+    execute_update("UPDATE books SET storage_status = '在库' WHERE id = ? AND owner_id = ?",
+                   (loan["book_id"], user.id))
     return RedirectResponse(url="/loans", status_code=303)

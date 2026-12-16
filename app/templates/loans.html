@@ -16,6 +16,6 @@
    <button class="btn btn-sm btn-success">{{ t('action_return') }}</button></form>
  {% endif %}</td>
 </tr>
-{% else %}<tr><td colspan="6" class="text-muted">暂无借阅记录</td></tr>{% endfor %}
+{% else %}<tr><td colspan="6" class="text-muted">{{ t('loan_none') }}</td></tr>{% endfor %}
 </tbody></table>
 {% endblock %}

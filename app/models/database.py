@@ -160,6 +160,62 @@ def _ensure_sample_reading_status(conn):
         )
 
 
+VALID_STORAGE_STATUS = ("在库", "待购买", "借入", "借出", "归档")
+
+
+def _ensure_storage_status_check(conn):
+    """S1-R01 增强：为 books.storage_status 增加 CHECK 约束（幂等）。
+
+    SQLite 无法 ALTER ADD CONSTRAINT，采用重建表方式：
+    关闭外键 → 建新表含 CHECK → 拷贝数据（非法值规范化为"在库"）→
+    删除旧表 → 重命名 → 重建索引 → 恢复外键。已含约束则跳过。
+    """
+    ddl = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='books'").fetchone()
+    # 幂等：DDL 已含针对 storage_status 的 CHECK 则跳过
+    if ddl and "CHECK" in (ddl[0] or "").upper() and "storage_status" in (ddl[0] or ""):
+        return
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(books)").fetchall()]
+    if "storage_status" not in cols:
+        # 半升级库缺列，先补齐再重建
+        conn.execute("ALTER TABLE books ADD COLUMN storage_status TEXT DEFAULT '在库'")
+        cols.append("storage_status")
+    col_defs = {
+        "id": "id INTEGER PRIMARY KEY AUTOINCREMENT", "title": "title TEXT NOT NULL",
+        "author": "author TEXT", "isbn": "isbn TEXT", "publisher": "publisher TEXT",
+        "publish_date": "publish_date TEXT", "description": "description TEXT",
+        "cover_image": "cover_image TEXT", "reading_status": "reading_status TEXT DEFAULT '待读'",
+        "purchase_price": "purchase_price DECIMAL(10,2) DEFAULT 0", "category": "category TEXT",
+        "purchase_date": "purchase_date TEXT", "purchaser": "purchaser TEXT",
+        "created_at": "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
+        "updated_at": "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
+        "owner_id": "owner_id INTEGER", "storage_status": "storage_status TEXT DEFAULT '在库'",
+        "notes": "notes TEXT",
+    }
+    ordered = [c for c in col_defs if c in cols]
+    check_sql = "storage_status TEXT DEFAULT '在库' CHECK (storage_status IN ('在库','待购买','借入','借出','归档'))"
+    new_defs = [check_sql if c == "storage_status" else col_defs[c] for c in ordered]
+    case = ("CASE WHEN storage_status IN ('在库','待购买','借入','借出','归档') "
+            "THEN storage_status ELSE '在库' END")
+    select_cols = [case if c == "storage_status" else c for c in ordered]
+    conn.execute("PRAGMA foreign_keys=OFF")
+    try:
+        conn.execute("DROP TABLE IF EXISTS books_new")
+        conn.execute(f"CREATE TABLE books_new ({', '.join(new_defs)})")
+        conn.execute(f"INSERT INTO books_new ({', '.join(ordered)}) SELECT {', '.join(select_cols)} FROM books")
+        conn.execute("DROP TABLE books")
+        conn.execute("ALTER TABLE books_new RENAME TO books")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_books_owner ON books(owner_id)")
+        logger.info("已为 books.storage_status 增加 CHECK 约束")
+    finally:
+        conn.execute("PRAGMA foreign_keys=ON")
+
+
+def _migrate_sprint3(conn):
+    """Sprint3 迁移：CHECK 约束等结构增强。"""
+    _ensure_storage_status_check(conn)
+    conn.execute("INSERT INTO schema_version(version) VALUES (3)")
+
+
 def _migrate_sprint2(conn):
     """Sprint2 幂等迁移：逐列检查，搬运旧表数据，记录版本。"""
     # 版本表
@@ -249,7 +305,11 @@ def init_db():
             _migrate_sprint2(conn)
             version = 2
 
-        # 幂等补齐：即使已是 v2，也确保所有列存在（支持半升级库）
+        if version == 2:
+            _migrate_sprint3(conn)
+            version = 3
+
+        # 幂等补齐：即使已是 v3，也确保所有列存在（支持半升级库）
         _ensure_sprint2_columns(conn)
 
         # 幂等回填遗留数据的 owner_id（计划外缺陷修复）
@@ -260,6 +320,9 @@ def init_db():
 
         # 幂等均衡示例书阅读状态分布（仅调整未被用户改动的书）
         _ensure_sample_reading_status(conn)
+
+        # 幂等确保 storage_status CHECK 约束（支持半升级库）
+        _ensure_storage_status_check(conn)
 
         conn.commit()
         logger.info("数据库已就绪，版本: %s", version)

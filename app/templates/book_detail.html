@@ -4,7 +4,7 @@
 <div class="row">
  <div class="col-md-4">
   {% if book.cover_image %}<img src="{{ book.cover_image }}" width="200" height="300" class="img-thumbnail">{% else %}
-  <div class="bg-light d-flex align-items-center justify-content-center" style="width:200px;height:300px">无封面</div>{% endif %}
+  <div class="bg-light d-flex align-items-center justify-content-center" style="width:200px;height:300px">{{ t('no_cover') }}</div>{% endif %}
  </div>
  <div class="col-md-8">
   <p><strong>{{ t('book_author') }}:</strong> {{ book.author }}</p>
@@ -12,14 +12,16 @@
   <p><strong>{{ t('book_purchase_date') }}:</strong> {{ fmt_date(book.purchase_date) }}</p>
   <p><strong>{{ t('book_purchaser') }}:</strong> {{ book.purchaser or '-' }}</p>
   <p><strong>{{ t('book_price') }}:</strong> {{ money(book.purchase_price) }}</p>
-  <p><strong>{{ t('book_status') }}:</strong> {{ book.reading_status }}</p>
-  <p><strong>{{ t('book_storage') }}:</strong> {{ book.storage_status }}</p>
+  <p><strong>{{ t('book_status') }}:</strong> {{ disp(book.reading_status) }}</p>
+  <p><strong>{{ t('book_storage') }}:</strong> {{ disp(book.storage_status) }}</p>
   <p><strong>{{ t('book_desc') }}:</strong> {{ book.description or '-' }}</p>
   <a href="/books/{{ book.id }}/edit" class="btn btn-primary">{{ t('action_edit') }}</a>
   {% if book.storage_status == '在库' %}
   <form method="post" action="/loans/{{ book.id }}/loan" class="d-inline">
    <input name="borrower" placeholder="{{ t('loan_borrower') }}" required>
    <button class="btn btn-warning">{{ t('action_loan') }}</button></form>
+  {% elif book.storage_status == '待购买' %}
+  <button class="btn btn-warning" disabled title="{{ t('storage_todo') }}">{{ t('action_loan') }}</button>
   {% endif %}
  </div>
 </div>

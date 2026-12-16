@@ -15,15 +15,15 @@
 {% for b in books %}
  <tr>
   <td><a href="/books/{{ b.id }}">{{ b.title }}</a></td><td>{{ b.author }}</td>
-  <td>{{ b.reading_status }}</td><td>{{ b.storage_status }}</td>
+  <td>{{ disp(b.reading_status) }}</td><td>{{ disp(b.storage_status) }}</td>
   <td>{{ money(b.purchase_price) }}</td>
   <td><a href="/books/{{ b.id }}/edit" class="btn btn-sm btn-primary">{{ t('action_edit') }}</a>
-  <form method="post" action="/books/{{ b.id }}/delete" class="d-inline" onsubmit="return confirm('确认删除？')">
+  <form method="post" action="/books/{{ b.id }}/delete" class="d-inline" onsubmit="return confirm('{{ t('confirm_delete') }}')">
    <button class="btn btn-sm btn-danger">{{ t('action_delete') }}</button></form></td>
  </tr>
 {% else %}
  <tr><td colspan="6" class="text-center text-muted">{{ t('empty_books') }}</td></tr>
 {% endfor %}
 </tbody></table>
-<nav>第 {{ page }} / {{ total_pages }} 页</nav>
+<nav>{{ t('page_of') }} {{ page }} / {{ total_pages }}</nav>
 {% endblock %}

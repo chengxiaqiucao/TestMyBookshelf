@@ -12,16 +12,35 @@ MESSAGES = {
         "book_storage": "在库状态", "book_rating": "评分", "book_category": "分类", "book_desc": "简介",
         "book_cover": "封面", "book_notes": "备注", "action_add": "添加", "action_edit": "编辑",
         "action_delete": "删除", "action_save": "保存", "action_cancel": "取消", "action_search": "搜索",
-        "action_detail": "详情", "action_return": "归还", "action_loan": "借出",
+        "action_detail": "详情", "action_return": "归还", "action_loan": "借出", "action_back": "返回",
+        "action_export_csv": "导出 CSV", "action_timeline": "时间线视图", "action_list": "列表视图",
         "status_todo": "待读", "status_reading": "正在读", "status_read": "已读",
         "storage_in": "在库", "storage_borrowed": "借出", "storage_todo": "待购买",
+        "storage_borrowed_in": "借入", "storage_archived": "归档",
         "loan_date": "借出日期", "loan_due": "应还日期", "loan_return": "归还日期",
         "loan_overdue": "已超期", "loan_borrower": "借用人", "loan_history": "借阅历史",
+        "loan_none": "暂无借阅记录",
         "stats_total_books": "图书总数", "stats_in_stock": "在库数", "stats_borrowed": "借出数",
-        "stats_total_plans": "计划总数", "stats_completion": "完成率", "stats_recent": "最近活动",
+        "stats_total_plans": "计划总数", "stats_completed_plans": "已完成计划", "stats_completion": "完成率",
+        "stats_recent": "最近活动", "stats_no_activity": "暂无活动",
+        "stats_status_dist": "阅读状态分布", "stats_monthly": "月度趋势", "stats_heatmap": "24小时阅读热力图",
+        "stats_plan_count": "计划数", "stats_loan_count": "借阅数", "stats_all_categories": "全部分类",
+        "plan_planner": "计划人", "plan_start": "开始日期", "plan_end": "结束日期",
+        "plan_desc": "描述", "plan_priority": "优先级", "plan_status": "状态", "plan_progress": "进度",
+        "plan_tasks": "任务", "plan_no_tasks": "暂无任务", "plan_no_plans": "暂无计划",
+        "plan_task_title": "任务标题", "plan_executor": "执行人", "plan_complete": "完成",
+        "priority_high": "高", "priority_mid": "中", "priority_low": "低",
+        "task_status_todo": "未开始", "task_status_doing": "进行中", "task_status_done": "已完成",
+        "task_no_desc": "暂无描述", "task_detail": "任务详情", "task_close": "关闭",
+        "no_cover": "无封面", "confirm_delete": "确认删除？", "page_of": "第",
         "error_required": "此项为必填", "error_number": "请输入有效数字",
         "error_forbidden": "无权访问此资源", "error_login": "用户名或密码错误",
+        "field_username": "用户名", "field_password": "密码", "field_email": "邮箱",
+        "field_user_notes": "用户备注", "field_original_price": "发行价格",
+        "error_field_required": "此项为必填", "error_title_len": "书名不超过100字符",
+        "error_author_len": "作者不超过50字符",
         "empty_books": "暂无图书，点击添加",
+        "placeholder_drop_cover": "拖入图片或点击选择", "tip_drop_cover": "支持 PNG/JPG/GIF/WEBP，≤5MB",
     },
     "en": {
         "app_name": "My Bookshelf", "nav_home": "Home", "nav_books": "Books", "nav_plans": "Plans",
@@ -33,17 +52,45 @@ MESSAGES = {
         "book_storage": "Storage Status", "book_rating": "Rating", "book_category": "Category", "book_desc": "Description",
         "book_cover": "Cover", "book_notes": "Notes", "action_add": "Add", "action_edit": "Edit",
         "action_delete": "Delete", "action_save": "Save", "action_cancel": "Cancel", "action_search": "Search",
-        "action_detail": "Detail", "action_return": "Return", "action_loan": "Borrow",
+        "action_detail": "Detail", "action_return": "Return", "action_loan": "Borrow", "action_back": "Back",
+        "action_export_csv": "Export CSV", "action_timeline": "Timeline", "action_list": "List View",
         "status_todo": "To Read", "status_reading": "Reading", "status_read": "Read",
         "storage_in": "In Stock", "storage_borrowed": "Borrowed", "storage_todo": "To Purchase",
+        "storage_borrowed_in": "Borrowed In", "storage_archived": "Archived",
         "loan_date": "Loan Date", "loan_due": "Due Date", "loan_return": "Return Date",
         "loan_overdue": "Overdue", "loan_borrower": "Borrower", "loan_history": "Loan History",
+        "loan_none": "No loan records",
         "stats_total_books": "Total Books", "stats_in_stock": "In Stock", "stats_borrowed": "Borrowed",
-        "stats_total_plans": "Total Plans", "stats_completion": "Completion", "stats_recent": "Recent Activity",
+        "stats_total_plans": "Total Plans", "stats_completed_plans": "Completed Plans", "stats_completion": "Completion",
+        "stats_recent": "Recent Activity", "stats_no_activity": "No recent activity",
+        "stats_status_dist": "Reading Status", "stats_monthly": "Monthly Trend", "stats_heatmap": "24h Reading Heatmap",
+        "stats_plan_count": "Plans", "stats_loan_count": "Loans", "stats_all_categories": "All Categories",
+        "plan_planner": "Planner", "plan_start": "Start Date", "plan_end": "End Date",
+        "plan_desc": "Description", "plan_priority": "Priority", "plan_status": "Status", "plan_progress": "Progress",
+        "plan_tasks": "Tasks", "plan_no_tasks": "No tasks yet", "plan_no_plans": "No plans yet",
+        "plan_task_title": "Task title", "plan_executor": "Executor", "plan_complete": "Done",
+        "priority_high": "High", "priority_mid": "Medium", "priority_low": "Low",
+        "task_status_todo": "Not Started", "task_status_doing": "In Progress", "task_status_done": "Completed",
+        "task_no_desc": "No description", "task_detail": "Task Detail", "task_close": "Close",
+        "no_cover": "No Cover", "confirm_delete": "Delete this item?", "page_of": "Page",
         "error_required": "This field is required", "error_number": "Please enter a valid number",
         "error_forbidden": "You have no permission to access this resource", "error_login": "Invalid username or password",
+        "field_username": "Username", "field_password": "Password", "field_email": "Email",
+        "field_user_notes": "Notes", "field_original_price": "Original Price",
+        "error_field_required": "This field is required", "error_title_len": "Title max 100 chars",
+        "error_author_len": "Author max 50 chars",
         "empty_books": "No books yet, add one now",
+        "placeholder_drop_cover": "Drop image or click to select", "tip_drop_cover": "PNG/JPG/GIF/WEBP, ≤5MB",
     },
+}
+
+# 展示值 -> i18n key 的映射（状态枚举以中文入库，展示时走字典）
+STATUS_KEYS = {
+    "待读": "status_todo", "正在读": "status_reading", "已读": "status_read",
+    "在库": "storage_in", "借出": "storage_borrowed", "待购买": "storage_todo",
+    "借入": "storage_borrowed_in", "归档": "storage_archived",
+    "高": "priority_high", "中": "priority_mid", "低": "priority_low",
+    "未开始": "task_status_todo", "进行中": "task_status_doing", "已完成": "task_status_done",
 }
 
 
@@ -57,6 +104,14 @@ def resolve_lang(cookie_lang=None, user_lang=None, query_lang=None) -> str:
 def t(lang: str, key: str, **kwargs) -> str:
     text = MESSAGES.get(lang, MESSAGES[DEFAULT_LANG]).get(key, MESSAGES[DEFAULT_LANG].get(key, key))
     return text.format(**kwargs) if kwargs else text
+
+
+def display(lang: str, value):
+    """将入库的中文状态值转换为当前语言的展示值。"""
+    if not value:
+        return ""
+    key = STATUS_KEYS.get(str(value))
+    return t(lang, key) if key else str(value)
 
 
 def format_date(value, lang: str) -> str:

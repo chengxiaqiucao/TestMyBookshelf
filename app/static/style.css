@@ -67,3 +67,24 @@ body > .container {
 
 /* ===== 图片 ===== */
 img.img-thumbnail { object-fit: cover; border-radius: .4rem; }
+
+/* ===== Sprint3：拖拽封面、看板、环状图 ===== */
+.chart-box-donut { height: 280px; }
+.cover-drop {
+  border: 2px dashed #cbd5e0; border-radius: .5rem; padding: .75rem;
+  background: #fafcff; transition: border-color .15s, background .15s;
+}
+.cover-drop.dragover { border-color: #4e79a7; background: #eef4fb; }
+.cover-preview img {
+  width: 120px; height: 180px; object-fit: cover;
+  border-radius: .35rem; margin-bottom: .5rem;
+}
+.drop-hint { color: #718096; font-size: .9rem; }
+.kanban-col { background: #f8fafc; }
+.kanban-col .card-header { font-size: .85rem; font-weight: 600; }
+.kanban-drop { min-height: 120px; }
+.kanban-drop.dragover { background: #eef4fb; outline: 2px dashed #4e79a7; }
+.kanban-card { cursor: grab; }
+.kanban-card:active { cursor: grabbing; }
+.kanban-card .kanban-complete { display: none; }
+.kanban-card:hover .kanban-complete { display: block; }

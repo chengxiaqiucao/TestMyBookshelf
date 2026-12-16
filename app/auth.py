@@ -1,7 +1,6 @@
-"""认证与授权（修复 S1-F01、S1-I03；注入 S2-F01 靶点）。
+"""认证与授权（修复 S1-F01、S1-I03、S2-F01）。
 
-S2-F01（注入靶点）：login() 中不重新生成 session ID，保留登录前的会话标识，
-形成会话固定（Session Fixation）测试点。此行为不在需求文档中描述。
+S2-F01 已于 sprint3 修复：login() 登录成功后生成全新 session ID 并作废旧 ID。
 """
 import uuid
 
@@ -59,8 +58,11 @@ async def login(request: Request, username: str = Form(...), password: str = For
         raise HTTPException(status_code=400, detail=t(lang, "error_login"))
 
     user = rows[0]
-    # ---- S2-F01 注入靶点：未重新生成会话 ID（会话固定）----
-    sid = request.cookies.get("session_id") or str(uuid.uuid4())
+    # S2-F01 修复：登录成功后生成全新会话 ID，并作废登录前的会话标识（防会话固定）
+    old_sid = request.cookies.get("session_id")
+    if old_sid:
+        SESSIONS.pop(old_sid, None)
+    sid = str(uuid.uuid4())
     SESSIONS[sid] = user["id"]
 
     resp = RedirectResponse(url="/", status_code=303)

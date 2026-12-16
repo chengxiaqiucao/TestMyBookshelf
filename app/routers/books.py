@@ -12,7 +12,7 @@ from ..config import UPLOAD_DIR
 from ..models.database import get_db_connection
 from ..auth import require_user
 from ..templates_helpers import render
-from ..utils.i18n import resolve_lang
+from ..utils.i18n import resolve_lang, t
 
 router = APIRouter()
 ALLOWED_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
@@ -24,33 +24,41 @@ def _save_cover(upload: Optional[UploadFile]) -> Optional[str]:
     ext = "." + upload.filename.rsplit(".", 1)[-1].lower() if "." in upload.filename else ""
     if ext not in ALLOWED_EXT:
         raise HTTPException(status_code=400, detail="不支持的图片格式")
+    # S3-F05 注入靶点：仅校验扩展名，不校验文件头与大小（前端 5MB 限制可被绕过）
     name = f"{uuid.uuid4().hex}{ext}"  # S1-F10：UUID 文件名
     (UPLOAD_DIR / name).write_bytes(upload.file.read())
     return f"/static/uploads/{name}"
 
 
 def _validate(title, author, price_str, lang):
+    """返回字段级错误字典（S0-R02：字段级提示）。"""
+    errors = {}
     if not title or len(title) > 100:
-        raise HTTPException(400, "书名必填且不超过100字符")
+        errors["title"] = t(lang, "error_title_len")
     if not author or len(author) > 50:
-        raise HTTPException(400, "作者必填且不超过50字符")
+        errors["author"] = t(lang, "error_author_len")
     if price_str not in (None, ""):
         try:
-            if float(price_str) < 0:
+            price = float(price_str)
+            if price < 0:
                 raise ValueError
+            # S3-F03 注入靶点：无价格上限校验，超大值（如 1e12）被接受
         except (TypeError, ValueError):
-            raise HTTPException(400, "请输入有效数字")
+            errors["price"] = t(lang, "error_number")
+    return errors
 
 
 @router.get("/")
-async def book_list(request: Request, page: int = Query(1, ge=1), per_page: int = Query(10, ge=1, le=100),
-                    search: str = Query(None)):
+async def book_list(request: Request, page: int = Query(1, ge=1),
+                    # S3-F01 注入靶点：移除 per_page 上界，?per_page=99999 可一次拖全库
+                    per_page: int = Query(10, ge=1), search: str = Query(None)):
     user = require_user(request)
     lang = resolve_lang(request.cookies.get("lang"), user.lang)
     conn = get_db_connection()
     try:
         where, params = "WHERE b.owner_id = ?", [user.id]
         if search:
+            # S3-F02 注入靶点：LIKE 通配符未转义，搜索 "%" 命中全部、"_" 单字通配
             where += " AND (LOWER(b.title) LIKE LOWER(?) OR LOWER(b.author) LIKE LOWER(?))"
             params += [f"%{search}%", f"%{search}%"]
         total = conn.execute(f"SELECT COUNT(*) FROM books b {where}", params).fetchone()[0]
@@ -80,8 +88,16 @@ async def add_book(request: Request, title: str = Form(...), author: str = Form(
                    cover_image: UploadFile = File(None)):
     user = require_user(request)
     lang = resolve_lang(request.cookies.get("lang"), user.lang)
+    field_errors = _validate(title, author, purchase_price, lang)
+    if field_errors:
+        values = dict(title=title or "", author=author or "", publish_date=publish_date or "",
+                      purchase_date=purchase_date or "", purchaser=purchaser or "",
+                      purchase_price=purchase_price or "", category=category or "",
+                      description=description or "", reading_status=reading_status, storage_status=storage_status)
+        return render(request, "book_add.html", {
+            "lang": lang, "current_user": user, "error": None,
+            "field_errors": field_errors, "values": values}, status_code=400)
     try:
-        _validate(title, author, purchase_price, lang)
         cover = _save_cover(cover_image)
         conn = get_db_connection()
         try:
@@ -134,8 +150,17 @@ async def edit_book(book_id: int, request: Request, title: str = Form(...), auth
                     cover_image: UploadFile = File(None)):
     user = require_user(request)
     lang = resolve_lang(request.cookies.get("lang"), user.lang)
+    field_errors = _validate(title, author, purchase_price, lang)
+    if field_errors:
+        conn = get_db_connection()
+        try:
+            row = conn.execute("SELECT * FROM books WHERE id=? AND owner_id=?", (book_id, user.id)).fetchone()
+        finally:
+            conn.close()
+        return render(request, "book_edit.html", {
+            "book": dict(row), "error": None, "field_errors": field_errors,
+            "lang": lang, "current_user": user}, status_code=400)
     try:
-        _validate(title, author, purchase_price, lang)
         conn = get_db_connection()
         try:
             # S1-F07：列名访问，不再使用 book[13]/book[15]
@@ -149,7 +174,13 @@ async def edit_book(book_id: int, request: Request, title: str = Form(...), auth
             conn.close()
         return RedirectResponse(url=f"/books/{book_id}", status_code=303)
     except HTTPException as e:
-        return render(request, "book_edit.html", {"error": e.detail, "lang": lang, "current_user": user}, status_code=400)
+        conn = get_db_connection()
+        try:
+            row = conn.execute("SELECT * FROM books WHERE id=? AND owner_id=?", (book_id, user.id)).fetchone()
+        finally:
+            conn.close()
+        return render(request, "book_edit.html", {
+            "book": dict(row), "error": e.detail, "lang": lang, "current_user": user}, status_code=400)
 
 
 @router.post("/{book_id}/delete")
