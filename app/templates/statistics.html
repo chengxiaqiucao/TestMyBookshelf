@@ -46,9 +46,11 @@
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
 <script>
 (function () {
+  var charts = [];
   function init(id) {
     var el = document.getElementById(id);
     var chart = echarts.init(el);
+    charts.push(chart);
     return chart;
   }
   var axisText = { color: '#6c757d', fontSize: 11 };
@@ -118,6 +120,11 @@
       itemStyle: { borderRadius: [3, 3, 0, 0] },
       data: Object.values(hd)
     }]
+  });
+
+  // S4-F05 修复：窗口尺寸变化时重绘全部图表
+  window.addEventListener('resize', function () {
+    charts.forEach(function (chart) { chart.resize(); });
   });
 })();
 </script>

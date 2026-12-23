@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
- <h2>{{ t('nav_books') }}</h2>
- <a href="/books/add" class="btn btn-success">{{ t('action_add') }}</a>
+<div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+ <h2 class="mb-0">{{ t('nav_books') }}</h2>
+ <div class="d-flex gap-2 flex-wrap">
+  <a href="/books/import" class="btn btn-outline-secondary">{{ t('action_import') }}</a>
+  <a href="/books/export.csv?search={{ search|urlencode }}&sort={{ sort }}&order={{ order }}" class="btn btn-outline-primary">{{ t('action_export_csv') }}</a>
+  <a href="/books/add" class="btn btn-success">{{ t('action_add') }}</a>
+ </div>
 </div>
 <form class="row g-2 mb-3" method="get" action="/books">
  <div class="col-12 col-md">
@@ -45,11 +49,15 @@
 {% endfor %}
 </tbody></table>
 </div>
+{% set pager = 'per_page=' ~ per_page %}
+{% if search %}{% set pager = pager ~ '&search=' ~ (search|urlencode) %}{% endif %}
+{% if sort and sort != 'created_at' %}{% set pager = pager ~ '&sort=' ~ sort %}{% endif %}
+{% if order and order != 'desc' %}{% set pager = pager ~ '&order=' ~ order %}{% endif %}
 <nav class="d-flex align-items-center gap-2">
- {% if page > 1 %}<a class="btn btn-sm btn-outline-primary" href="/books/?page={{ page - 1 }}&per_page={{ per_page }}">{{ t('page_prev') }}</a>
+ {% if page > 1 %}<a class="btn btn-sm btn-outline-primary" href="/books/?page={{ page - 1 }}&{{ pager }}">{{ t('page_prev') }}</a>
  {% else %}<span class="btn btn-sm btn-outline-secondary disabled">{{ t('page_prev') }}</span>{% endif %}
  <span>{{ t('page_of') }} {{ page }} / {{ total_pages }}</span>
- {% if page < total_pages %}<a class="btn btn-sm btn-outline-primary" href="/books/?page={{ page + 1 }}&per_page={{ per_page }}">{{ t('page_next') }}</a>
+ {% if page < total_pages %}<a class="btn btn-sm btn-outline-primary" href="/books/?page={{ page + 1 }}&{{ pager }}">{{ t('page_next') }}</a>
  {% else %}<span class="btn btn-sm btn-outline-secondary disabled">{{ t('page_next') }}</span>{% endif %}
 </nav>
 {% endblock %}

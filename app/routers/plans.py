@@ -17,7 +17,8 @@ def _sync_progress(conn, plan_id):
     """S1-R02/R03：按任务完成比例更新进度，全部完成则计划状态改为已完成。"""
     total = conn.execute("SELECT COUNT(*) FROM tasks WHERE plan_id=?", (plan_id,)).fetchone()[0]
     done = conn.execute("SELECT COUNT(*) FROM tasks WHERE plan_id=? AND status='已完成'", (plan_id,)).fetchone()[0]
-    progress = round(done / total * 100) if total else 0
+    # S3-F04 修复：进度向下取整，3 个任务完成 2 个显示 66%
+    progress = (done * 100 // total) if total else 0
     status = "已完成" if total and done == total else "进行中"
     conn.execute("UPDATE reading_plans SET progress=?, status=?, updated_at=datetime('now') WHERE id=?",
                  (progress, status, plan_id))

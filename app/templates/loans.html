@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>{{ t('loan_history') }}</h2>
+<div class="table-responsive">
 <table class="table">
 <thead><tr><th>{{ t('book_title') }}</th><th>{{ t('loan_borrower') }}</th><th>{{ t('loan_date') }}</th>
 <th>{{ t('loan_due') }}</th><th>{{ t('loan_return') }}</th><th></th></tr></thead>
@@ -8,14 +9,21 @@
 {% for l in loans %}
 <tr>
  <td><a href="/books/{{ l.book_id }}">{{ l.title }}</a></td><td>{{ l.borrower }}</td>
- <td>{{ fmt_date(l.loan_date) }}</td><td>{{ fmt_date(l.due_date) }}</td>
+ <td>{{ fmt_date(l.loan_date) }}</td>
+ <td>{{ fmt_date(l.due_date) }}
+  {% if not l.return_date %}
+   {% if is_overdue(l) %}<span class="badge bg-danger">{{ t('loan_overdue') }}</span>
+   {% elif is_due_soon(l) %}<span class="badge bg-warning text-dark">{{ t('loan_due_soon') }}</span>{% endif %}
+  {% endif %}</td>
  <td>{{ fmt_date(l.return_date) }}</td>
  <td>{% if not l.return_date %}
-  {% if is_overdue(l) %}<span class="badge bg-danger">{{ t('loan_overdue') }}</span>{% endif %}
   <form method="post" action="/loans/{{ l.id }}/return" class="d-inline">
    <button class="btn btn-sm btn-success">{{ t('action_return') }}</button></form>
+  <form method="post" action="/loans/{{ l.id }}/renew" class="d-inline">
+   <button class="btn btn-sm btn-outline-primary">{{ t('action_renew') }}</button></form>
  {% endif %}</td>
 </tr>
 {% else %}<tr><td colspan="6" class="text-muted">{{ t('loan_none') }}</td></tr>{% endfor %}
 </tbody></table>
+</div>
 {% endblock %}

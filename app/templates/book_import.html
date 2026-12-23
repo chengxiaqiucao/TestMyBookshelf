@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('import_title') }}</h2>
+<p class="text-muted">{{ t('import_hint') }}</p>
+<form method="post" action="/books/import" class="mb-3">
+ <div class="mb-3">
+  <label class="form-label" for="importFile">{{ t('import_file') }}</label>
+  <input id="importFile" type="file" name="file" accept=".csv" class="form-control" required>
+ </div>
+ <button class="btn btn-primary">{{ t('action_import') }}</button>
+ <a href="/books" class="btn btn-outline-secondary">{{ t('action_back') }}</a>
+</form>
+{% if result %}
+<div class="card">
+ <div class="card-header">{{ t('import_result') }}</div>
+ <div class="card-body">
+  <p class="mb-2">{{ t('import_imported', n=result.imported) }} · {{ t('import_skipped', n=result.skipped) }}</p>
+  {% if result.errors %}
+  <h6>{{ t('import_error_rows') }}</h6>
+  <ul class="mb-3">
+   {% for e in result.errors %}<li>{{ t('import_row', row=e.row) }}: {{ e.reason }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <a href="/books" class="btn btn-sm btn-outline-primary">{{ t('import_back') }}</a>
+ </div>
+</div>
+{% endif %}
+{% endblock %}

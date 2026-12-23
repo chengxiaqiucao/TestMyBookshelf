@@ -189,7 +189,7 @@ def _ensure_storage_status_check(conn):
         "created_at": "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
         "updated_at": "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
         "owner_id": "owner_id INTEGER", "storage_status": "storage_status TEXT DEFAULT '在库'",
-        "notes": "notes TEXT",
+        "notes": "notes TEXT", "rating": "rating INTEGER DEFAULT 3",
     }
     ordered = [c for c in col_defs if c in cols]
     check_sql = "storage_status TEXT DEFAULT '在库' CHECK (storage_status IN ('在库','待购买','借入','借出','归档'))"
@@ -208,6 +208,12 @@ def _ensure_storage_status_check(conn):
         logger.info("已为 books.storage_status 增加 CHECK 约束")
     finally:
         conn.execute("PRAGMA foreign_keys=ON")
+
+
+def _migrate_sprint5(conn):
+    """Sprint5 迁移（schema v4）：补齐 books.rating 自评星级列。"""
+    _add_column_if_missing(conn, "books", "rating", "INTEGER DEFAULT 3")
+    conn.execute("INSERT INTO schema_version(version) VALUES (4)")
 
 
 def _migrate_sprint3(conn):
@@ -309,8 +315,13 @@ def init_db():
             _migrate_sprint3(conn)
             version = 3
 
-        # 幂等补齐：即使已是 v3，也确保所有列存在（支持半升级库）
+        if version == 3:
+            _migrate_sprint5(conn)
+            version = 4
+
+        # 幂等补齐：即使已是 v4，也确保所有列存在（支持半升级库）
         _ensure_sprint2_columns(conn)
+        _add_column_if_missing(conn, "books", "rating", "INTEGER DEFAULT 3")
 
         # 幂等回填遗留数据的 owner_id（计划外缺陷修复）
         _backfill_owner_ids(conn)
