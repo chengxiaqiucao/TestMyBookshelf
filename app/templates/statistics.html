@@ -49,7 +49,6 @@
   function init(id) {
     var el = document.getElementById(id);
     var chart = echarts.init(el);
-    window.addEventListener('resize', function () { chart.resize(); });
     return chart;
   }
   var axisText = { color: '#6c757d', fontSize: 11 };

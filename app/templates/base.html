@@ -11,21 +11,26 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
  <div class="container">
   <a class="navbar-brand" href="/">{{ t('app_name') }}</a>
-  <div class="navbar-nav me-auto">
-   <a class="nav-link" href="/books">{{ t('nav_books') }}</a>
-   <a class="nav-link" href="/plans">{{ t('nav_plans') }}</a>
-   <a class="nav-link" href="/loans">{{ t('nav_loans') }}</a>
-   <a class="nav-link" href="/statistics">{{ t('nav_stats') }}</a>
-  </div>
-  <div class="navbar-nav">
-   <a class="nav-link" href="/lang/{{ 'en' if lang=='zh' else 'zh' }}">{{ t('lang_switch') }}</a>
-   {% if current_user %}
-   <span class="nav-link text-light">{{ current_user.username }}</span>
-   <a class="nav-link" href="/logout">{{ t('nav_logout') }}</a>
-   {% else %}
-   <a class="nav-link" href="/login">{{ t('nav_login') }}</a>
-   <a class="nav-link" href="/register">{{ t('nav_register') }}</a>
-   {% endif %}
+  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="mainNav" aria-expanded="false" aria-label="{{ t('nav_toggle') }}">
+   <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="mainNav">
+   <div class="navbar-nav me-auto">
+    <a class="nav-link" href="/books">{{ t('nav_books') }}</a>
+    <a class="nav-link" href="/plans">{{ t('nav_plans') }}</a>
+    <a class="nav-link" href="/loans">{{ t('nav_loans') }}</a>
+    <a class="nav-link" href="/statistics">{{ t('nav_stats') }}</a>
+   </div>
+   <div class="navbar-nav">
+    <a class="nav-link" href="/lang/{{ 'en' if lang=='zh' else 'zh' }}" data-lang-switch>{{ t('lang_switch') }}</a>
+    {% if current_user %}
+    <span class="nav-link text-light">{{ current_user.username }}</span>
+    <a class="nav-link" href="/logout">{{ t('nav_logout') }}</a>
+    {% else %}
+    <a class="nav-link" href="/login">{{ t('nav_login') }}</a>
+    <a class="nav-link" href="/register">{{ t('nav_register') }}</a>
+    {% endif %}
+   </div>
   </div>
  </div>
 </nav>
@@ -33,6 +38,46 @@
  {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
  {% block content %}{% endblock %}
 </div>
+<script>
+(function(){
+  // S2-F06 修复：切换语言前暂存当前页表单已填内容（input/textarea/select），返回后回填
+  var KEY_PREFIX = 'lang_form_preserve:';
+  function collect(){
+    var data = {};
+    document.querySelectorAll('input[name], textarea[name], select[name]').forEach(function(el){
+      if (['hidden','file','submit','button','reset'].indexOf(el.type) !== -1) return;
+      if (el.type === 'checkbox' || el.type === 'radio') {
+        if (el.checked) data[el.name] = el.value;
+        return;
+      }
+      data[el.name] = el.value;
+    });
+    return data;
+  }
+  document.querySelectorAll('a[data-lang-switch]').forEach(function(link){
+    link.addEventListener('click', function(){
+      try { sessionStorage.setItem(KEY_PREFIX + location.pathname + location.search, JSON.stringify(collect())); } catch (e) {}
+    });
+  });
+  var storageKey = KEY_PREFIX + location.pathname + location.search;
+  var saved = null;
+  try { saved = sessionStorage.getItem(storageKey); } catch (e) {}
+  if (saved) {
+    try {
+      var data = JSON.parse(saved);
+      Object.keys(data).forEach(function(name){
+        var selector = '[name="' + name.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"]';
+        document.querySelectorAll(selector).forEach(function(el){
+          if (el.type === 'file') return;
+          if (el.type === 'checkbox' || el.type === 'radio') { el.checked = (el.value === data[name]); return; }
+          el.value = data[name];
+        });
+      });
+    } catch (e) {}
+    try { sessionStorage.removeItem(storageKey); } catch (e) {}
+  }
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 {% block scripts %}{% endblock %}
 </body>

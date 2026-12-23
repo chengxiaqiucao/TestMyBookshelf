@@ -88,3 +88,19 @@ img.img-thumbnail { object-fit: cover; border-radius: .4rem; }
 .kanban-card:active { cursor: grabbing; }
 .kanban-card .kanban-complete { display: none; }
 .kanban-card:hover .kanban-complete { display: block; }
+
+/* ===== Sprint4：移动端响应式适配 ===== */
+@media (max-width: 991.98px) {
+  .navbar-nav .nav-link { margin-right: 0; padding: .5rem .75rem; }
+}
+@media (max-width: 767.98px) {
+  body > .container { padding: 1rem; border-radius: .5rem; }
+  h2 { font-size: 1.4rem; }
+  .stat-card .stat-value { font-size: 1.6rem; }
+  .chart-box { height: 260px; }
+  .chart-box-donut { height: 240px; }
+  .chart-box-heat { height: 240px; }
+  .table-responsive .table { min-width: 560px; }
+  .cover-preview img { width: 100px; height: 150px; }
+  .cover-drop { padding: .5rem; }
+}

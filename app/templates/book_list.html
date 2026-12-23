@@ -1,13 +1,32 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3">
  <h2>{{ t('nav_books') }}</h2>
  <a href="/books/add" class="btn btn-success">{{ t('action_add') }}</a>
 </div>
-<form class="d-flex mb-3" method="get" action="/books">
- <input name="search" class="form-control me-2" value="{{ search }}" placeholder="{{ t('action_search') }}">
- <button class="btn btn-primary">{{ t('action_search') }}</button>
+<form class="row g-2 mb-3" method="get" action="/books">
+ <div class="col-12 col-md">
+  <input name="search" class="form-control" value="{{ search }}" placeholder="{{ t('action_search') }}">
+ </div>
+ <div class="col-6 col-md-auto">
+  <select name="sort" class="form-select" aria-label="{{ t('sort_created') }}">
+   <option value="created_at" {% if sort=='created_at' %}selected{% endif %}>{{ t('sort_created') }}</option>
+   <option value="title" {% if sort=='title' %}selected{% endif %}>{{ t('sort_title') }}</option>
+   <option value="author" {% if sort=='author' %}selected{% endif %}>{{ t('sort_author') }}</option>
+   <option value="purchase_price" {% if sort=='purchase_price' %}selected{% endif %}>{{ t('sort_price') }}</option>
+  </select>
+ </div>
+ <div class="col-6 col-md-auto">
+  <select name="order" class="form-select" aria-label="{{ t('order_desc') }}">
+   <option value="desc" {% if order!='asc' %}selected{% endif %}>{{ t('order_desc') }}</option>
+   <option value="asc" {% if order=='asc' %}selected{% endif %}>{{ t('order_asc') }}</option>
+  </select>
+ </div>
+ <div class="col-12 col-md-auto">
+  <button class="btn btn-primary w-100">{{ t('action_search') }}</button>
+ </div>
 </form>
+<div class="table-responsive">
 <table class="table table-striped">
 <thead><tr><th>{{ t('book_title') }}</th><th>{{ t('book_author') }}</th><th>{{ t('book_status') }}</th>
 <th>{{ t('book_storage') }}</th><th>{{ t('book_price') }}</th><th></th></tr></thead>
@@ -25,5 +44,12 @@
  <tr><td colspan="6" class="text-center text-muted">{{ t('empty_books') }}</td></tr>
 {% endfor %}
 </tbody></table>
-<nav>{{ t('page_of') }} {{ page }} / {{ total_pages }}</nav>
+</div>
+<nav class="d-flex align-items-center gap-2">
+ {% if page > 1 %}<a class="btn btn-sm btn-outline-primary" href="/books/?page={{ page - 1 }}&per_page={{ per_page }}">{{ t('page_prev') }}</a>
+ {% else %}<span class="btn btn-sm btn-outline-secondary disabled">{{ t('page_prev') }}</span>{% endif %}
+ <span>{{ t('page_of') }} {{ page }} / {{ total_pages }}</span>
+ {% if page < total_pages %}<a class="btn btn-sm btn-outline-primary" href="/books/?page={{ page + 1 }}&per_page={{ per_page }}">{{ t('page_next') }}</a>
+ {% else %}<span class="btn btn-sm btn-outline-secondary disabled">{{ t('page_next') }}</span>{% endif %}
+</nav>
 {% endblock %}

@@ -113,7 +113,8 @@ def get_monthly(user_id=None, category=None):
 
 def get_hourly_heatmap(user_id=None, category=None):
     """24 小时阅读热力图数据。基于借阅记录的借出小时分布。"""
-    cache_key = user_id
+    # S3-F06 修复：缓存键包含分类，切换分类不返回陈旧数据
+    cache_key = (user_id, category)
     if cache_key in _HEATMAP_CACHE:
         return dict(_HEATMAP_CACHE[cache_key])
     conn = get_db_connection()
