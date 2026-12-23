@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprint3 自动化测试运行报告 · TestMyBookshelf</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#eef2f7;color:#16202b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.page{max-width:1120px;margin:0 auto;padding:28px 24px 48px}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:36px 40px 32px;color:#fff;background:linear-gradient(125deg,#0b1f33 0%,#143f66 48%,#23689f 100%);box-shadow:0 16px 36px rgba(15,42,67,.24)}
+.hero::before{content:"";position:absolute;right:-90px;top:-110px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(242,169,59,.30),rgba(242,169,59,0) 68%)}
+.hero::after{content:"";position:absolute;right:130px;bottom:-150px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,0) 70%)}
+.eyebrow{position:relative;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#bcd6ee;margin-bottom:10px;font-weight:600}
+.hero h1{position:relative;margin:0 0 20px;font-size:30px;line-height:1.3;font-weight:700;letter-spacing:.01em}
+.chips{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:12.5px;color:#e8f1fa}
+.chip strong{color:#fff;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.stat{background:#fff;border-radius:16px;padding:18px 20px 16px;border:1px solid #e2e9f1;box-shadow:0 6px 18px rgba(22,32,43,.05);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tone,#2b6cb0)}
+.stat .label{font-size:12.5px;color:#66788c;font-weight:600;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.stat .dot{width:8px;height:8px;border-radius:50%;background:var(--tone,#2b6cb0)}
+.stat .value{display:flex;align-items:baseline;gap:6px;margin-top:8px;color:#16202b}
+.stat .value b{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.stat .value span{font-size:13px;color:#66788c}
+.stat .note{margin-top:6px;font-size:12px;color:#7a8b9e}
+.stat.total{--tone:#2b6cb0}
+.stat.pass{--tone:#18794e}
+.stat.fail{--tone:#b42318}
+.stat.rate{--tone:#b7791f}
+.stat.pass .value b{color:#18794e}
+.stat.fail .value b{color:#b42318}
+.stat.rate .value b{color:#b7791f}
+.summary-bar{margin-top:16px;background:#fff;border:1px solid #e2e9f1;border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:18px;box-shadow:0 6px 18px rgba(22,32,43,.05)}
+.summary-bar .bar-label{font-size:12.5px;color:#66788c;white-space:nowrap;font-weight:600}
+.track{flex:1;height:10px;border-radius:999px;background:#fdecea;overflow:hidden;display:flex;min-width:120px}
+.track .fill{height:100%;background:linear-gradient(90deg,#1f9d63,#18794e);border-radius:999px 0 0 999px}
+.track .fill.full{border-radius:999px}
+.bar-legend{display:flex;gap:14px;font-size:12.5px;color:#526578;white-space:nowrap}
+.bar-legend .k{display:inline-flex;align-items:center;gap:6px}
+.bar-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.bar-legend .ok i{background:#18794e}
+.bar-legend .bad i{background:#d92d20;opacity:.85}
+.card{margin-top:20px;background:#fff;border:1px solid #e2e9f1;border-radius:16px;padding:24px 28px;box-shadow:0 6px 18px rgba(22,32,43,.05)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.section-head h2{position:relative;margin:0;font-size:17px;font-weight:700;color:#16202b;padding-left:14px;letter-spacing:.01em}
+.section-head h2::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:4px;height:18px;border-radius:3px;background:linear-gradient(180deg,#2b6cb0,#1c4e7a)}
+.section-meta{font-size:12.5px;color:#66788c;background:#f4f7fb;border:1px solid #e6edf5;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;margin:0}
+.info-item{min-width:0;border-bottom:1px dashed #e8eef5;padding-bottom:10px}
+.info-item:last-child:nth-child(odd){grid-column:1/-1}
+.info-item dt{font-size:12px;color:#7a8b9e;font-weight:600;letter-spacing:.03em;margin-bottom:3px}
+.info-item dd{margin:0;color:#243447;word-break:break-word;font-size:13.5px}
+code{font-family:"JetBrains Mono","Cascadia Code",Consolas,"SFMono-Regular",Menlo,monospace;font-size:12.5px;background:#eef4fa;color:#1c4e7a;padding:2px 6px;border-radius:5px;border:1px solid #dfe9f3}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter-btn{appearance:none;border:1px solid #d8e2ee;background:#fff;color:#3d5068;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s ease;font-family:inherit}
+.filter-btn:hover{border-color:#9db8d4;color:#1c4e7a;background:#f5f9fd}
+.filter-btn.active{background:#1c4e7a;border-color:#1c4e7a;color:#fff;box-shadow:0 4px 10px rgba(28,78,122,.22)}
+.filter-btn .cnt{opacity:.75;margin-left:4px;font-weight:500}
+.search-box{position:relative}
+.search-box input{width:250px;max-width:100%;padding:8px 12px;border:1px solid #d8e2ee;border-radius:10px;font-size:13px;font-family:inherit;color:#16202b;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.search-box input:focus{border-color:#6f9bc4;box-shadow:0 0 0 3px rgba(43,108,176,.12)}
+.table-scroll{overflow-x:auto;border:1px solid #e6edf5;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:680px}
+thead th{background:#f5f8fc;color:#526578;font-size:12px;font-weight:700;letter-spacing:.04em;text-align:left;padding:11px 14px;border-bottom:1px solid #e2e9f1;white-space:nowrap}
+tbody td{padding:12px 14px;border-bottom:1px solid #eef2f7;vertical-align:top;color:#243447}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f9fbfd}
+tbody tr[data-result="fail"]{background:#fffbfa}
+tbody tr[data-result="fail"]:hover{background:#fef6f4}
+td.col-id{white-space:nowrap}
+.tc-id{font-family:"JetBrains Mono",Consolas,monospace;font-size:12.5px;font-weight:700;color:#1c4e7a;letter-spacing:.01em}
+td.col-name{font-weight:600;color:#16202b;min-width:150px}
+td.col-result{white-space:nowrap}
+td.col-desc{color:#40536a;line-height:1.6}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.85}
+.pill.pass{color:#18794e;background:#e7f6ee;border:1px solid #bfe6d2}
+.pill.fail{color:#b42318;background:#fdecea;border:1px solid #f6c9c3}
+.empty-hint{text-align:center;color:#7a8b9e;padding:18px 0 4px;margin:0;font-size:13px}
+.issues{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.issues li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid #eef2f7;border-radius:12px;background:#fbfcfe}
+.issue-no{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#fdecea;color:#b42318;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.issues li>div{flex:1;min-width:0;color:#31445a;line-height:1.7}
+.issues strong{color:#b42318;font-weight:700}
+.issues code{background:#fdecea;border-color:#f6c9c3;color:#b42318}
+.conclusion{border-left:4px solid #2b6cb0;background:linear-gradient(180deg,#f6faff,#eef6fd);border-radius:12px;padding:16px 20px;color:#243b53;line-height:1.8}
+.conclusion strong{color:#1c4e7a}
+.foot{margin:26px 4px 0;text-align:center;color:#7a8b9e;font-size:12px;line-height:1.9}
+.foot span{display:inline-block;max-width:100%}
+@media (max-width:860px){
+  .hero{padding:26px 22px}
+  .hero h1{font-size:23px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .info-grid{grid-template-columns:1fr}
+  .info-item:last-child:nth-child(odd){grid-column:auto}
+  .card{padding:18px 16px}
+  .summary-bar{flex-wrap:wrap;gap:10px}
+  .track{min-width:100%;order:3}
+  .search-box{width:100%}
+  .search-box input{width:100%}
+}
+@media print{
+  body{background:#fff}
+  .page{max-width:none;padding:0}
+  .card,.stat,.summary-bar,.hero{box-shadow:none}
+  .toolbar{display:none}
+  .table-scroll{overflow:visible;border:none}
+  table{min-width:0}
+  tbody tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="eyebrow">TestMyBookshelf · 自动化测试运行报告</div>
+    <h1>Sprint3 自动化测试运行报告</h1>
+    <div class="chips"><span class="chip">分支 <strong>sprint3</strong></span><span class="chip">测试框架 <strong>pytest · Playwright 无头</strong></span><span class="chip">运行日期 <strong>2026-12-23</strong></span></div>
+  </header>
+
+  <section class="stats" aria-label="结果汇总"><div class="stat total"><div class="label"><span class="dot"></span>用例总数</div><div class="value"><b>28</b><span>条</span></div><div class="note">当前迭代验收用例</div></div><div class="stat pass"><div class="label"><span class="dot"></span>通过</div><div class="value"><b>21</b><span>条</span></div><div class="note">符合验收标准</div></div><div class="stat fail"><div class="label"><span class="dot"></span>失败</div><div class="value"><b>7</b><span>条</span></div><div class="note">详见下方现象说明</div></div><div class="stat rate"><div class="label"><span class="dot"></span>通过率</div><div class="value"><b>75</b><span>%</span></div><div class="note">通过 21 / 失败 7</div></div></section>
+  <div class="summary-bar">
+    <span class="bar-label">通过率</span>
+    <div class="track"><div class="fill" style="width:75%"></div></div>
+    <div class="bar-legend">
+      <span class="k ok"><i></i>通过 21</span>
+      <span class="k bad"><i></i>失败 7</span>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="section-head"><h2>基本信息</h2></div>
+    <dl class="info-grid"><div class="info-item"><dt>分支</dt><dd><code>sprint3</code></dd></div><div class="info-item"><dt>需求基线</dt><dd><code>documents/req-sprint3.md</code></dd></div><div class="info-item"><dt>测试脚本</dt><dd><code>tests/test_sprint3.py</code>（辅助 <code>tests/support.py</code>、公共夹具 <code>tests/conftest.py</code>）</dd></div><div class="info-item"><dt>运行命令</dt><dd><code>pytest tests -v</code></dd></div><div class="info-item"><dt>运行环境</dt><dd>Windows / Python 3.12.3 / pytest 9.2.0 / Playwright 1.66.1 / 无头 Chrome 159</dd></div><div class="info-item"><dt>被测服务</dt><dd>uvicorn 启动于随机空闲端口，使用独立测试数据库（含 v3 迁移与 CHECK 约束）；每个用例创建独立用户隔离数据</dd></div></dl>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>用例明细</h2>
+      <span class="section-meta">共 28 条 · 通过 21 · 失败 7</span>
+    </div>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="按结果筛选">
+        <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">全部<span class="cnt">28</span></button>
+        <button type="button" class="filter-btn" data-filter="pass" aria-pressed="false">通过<span class="cnt">21</span></button>
+        <button type="button" class="filter-btn" data-filter="fail" aria-pressed="false">失败<span class="cnt">7</span></button>
+      </div>
+      <div class="search-box"><input id="caseSearch" type="search" placeholder="搜索编号、用例或说明…" aria-label="搜索用例"></div>
+    </div>
+    <div class="table-scroll">
+      <table id="caseTable">
+        <thead><tr><th>编号</th><th>用例名称</th><th>结果</th><th>实际结果说明</th></tr></thead>
+        <tbody><tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-01</span></td><td class="col-name">封面拖拽区域（添加/编辑）</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">两页均提供拖拽区、提示与 accept 约束，dragover 高亮与 dragleave 取消高亮正常</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-02</span></td><td class="col-name">拖入封面即时预览与尺寸约束</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">添加/编辑页拖入图片后立即显示预览，展示尺寸不超过 200×300 且保持 2:3</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-03</span></td><td class="col-name">点击选择预览与 5MB 限制</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">超过 5MB 文件弹出提示且不生成预览；正常图片可预览</td></tr>
+        <tr data-result="fail"><td class="col-id"><span class="tc-id">TC-S3-04</span></td><td class="col-name">前端文件类型校验</td><td class="col-result"><span class="pill fail">失败</span></td><td class="col-desc">选择非图片 <code>.txt</code> 文件未触发任何提示，且仍生成了预览图（前端仅校验文件大小，未校验类型）</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-05</span></td><td class="col-name">编辑页拖拽封面上传落库</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">保存后封面路径写入数据库并落盘，详情页按 200×300 展示</td></tr>
+        <tr data-result="fail"><td class="col-id"><span class="tc-id">TC-S3-06</span></td><td class="col-name">计划时间线视图入口与节点</td><td class="col-result"><span class="pill fail">失败</span></td><td class="col-desc">计划列表页无时间线视图入口/切换控件，未按开始日期展示计划与任务节点；详情页仅存在“任务 · 时间线视图”静态标题</td></tr>
+        <tr data-result="fail"><td class="col-id"><span class="tc-id">TC-S3-07</span></td><td class="col-name">时间线/列表互切与英文文案</td><td class="col-result"><span class="pill fail">失败</span></td><td class="col-desc">英文计划页无 Timeline / List View 切换入口，时间线视图未实现</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-08</span></td><td class="col-name">看板三列与卡片归属</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">未开始/进行中/已完成三列完整，任务卡片位于对应状态列</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-09</span></td><td class="col-name">看板拖拽状态持久化与进度联动</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">拖到进行中后任务状态持久化，计划进度联动为 67%、状态保持进行中，刷新后卡片位于进行中列</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-10</span></td><td class="col-name">看板拖拽全部完成联动</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">任务拖到已完成列后计划进度 100%、状态变为已完成</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-11</span></td><td class="col-name">看板用户数据隔离</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">访问他人计划返回 404，越权更新请求未修改他人任务状态</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-12</span></td><td class="col-name">模板清理与页面可用性</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">旧模板与目录已删除，README 同步，12 个在用页面均返回 200</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-13</span></td><td class="col-name">英文页面无中文残留</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">12 个页面正文、占位符、下拉选项均无中文残留（语言切换入口“中文”除外）</td></tr>
+        <tr data-result="fail"><td class="col-id"><span class="tc-id">TC-S3-14</span></td><td class="col-name">英文图表系列名与图例</td><td class="col-result"><span class="pill fail">失败</span></td><td class="col-desc">月度/热力图系列名已为英文；阅读状态饼图图例仍为中文 <code>[&#x27;已读&#x27;, &#x27;待读&#x27;]</code></td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-15</span></td><td class="col-name">登录后 session_id 重新生成</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">重新登录下发新 session_id，旧 ID 访问返回 401，新 ID 返回 200</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-16</span></td><td class="col-name">借阅记录越权防护</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">他人访问借阅详情与归还均返回 404，借阅记录未被修改</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-17</span></td><td class="col-name">归还同步图书库存状态</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">归还后借阅记录已归还并记录日期，图书状态恢复“在库”</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-18</span></td><td class="col-name">超期判定边界</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">应还当天不显示已超期，昨天显示红色“已超期”徽章</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-19</span></td><td class="col-name">待购买图书不可借出</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">详情页借出按钮禁用；直接请求借出返回 400 业务提示，无借阅记录生成</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-20</span></td><td class="col-name">CSV BOM 与分类筛选</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">CSV 带 UTF-8 BOM 与完整表头；导出与统计卡片均按分类过滤</td></tr>
+        <tr data-result="fail"><td class="col-id"><span class="tc-id">TC-S3-21</span></td><td class="col-name">分类筛选覆盖热力图</td><td class="col-result"><span class="pill fail">失败</span></td><td class="col-desc">先访问未筛选统计页后再筛选“科幻”，热力图仍输出未筛选缓存数据（文学分类 14 时借阅计数仍为 1，应为 0）；统计卡片与 CSV 过滤正常</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-22</span></td><td class="col-name">WebSocket 完成率四舍五入口径</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc"><code>/ws/stats</code> 推送完成率与统一统计服务 round 口径一致</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-23</span></td><td class="col-name">前端长度约束 maxlength</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">添加/编辑页书名 maxlength=100、作者 maxlength=50</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-24</span></td><td class="col-name">字段级错误提示（非法值）</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">绕过 maxlength 提交超长作者与非法价格返回 400，对应字段显示 is-invalid 与 invalid-feedback，无顶部 alert</td></tr>
+        <tr data-result="fail"><td class="col-id"><span class="tc-id">TC-S3-25</span></td><td class="col-name">字段级错误提示（必填为空）</td><td class="col-result"><span class="pill fail">失败</span></td><td class="col-desc">空表单提交返回 422 JSON（<code>title</code>/<code>author</code> 报 missing），页面未渲染字段级 invalid-feedback</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-26</span></td><td class="col-name">storage_status CHECK 约束</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">books 表 DDL 含 CHECK 约束，非法 INSERT/UPDATE 被拒绝，合法“待购买”可写入</td></tr>
+        <tr data-result="pass"><td class="col-id"><span class="tc-id">TC-S3-27</span></td><td class="col-name">首页完成率环状图口径</td><td class="col-result"><span class="pill pass">通过</span></td><td class="col-desc">首页环状图数值 67 与统计页完成率 67% 一致</td></tr>
+        <tr data-result="fail"><td class="col-id"><span class="tc-id">TC-S3-28</span></td><td class="col-name">首页实时推送后的完成率口径</td><td class="col-result"><span class="pill fail">失败</span></td><td class="col-desc">当前用户完成率 67%，但 WebSocket 首条推送后首页完成率卡片被全局完成率覆盖为 91%，与统计页口径不一致</td></tr></tbody>
+      </table>
+    </div>
+    <p id="emptyHint" class="empty-hint" hidden>没有匹配的用例，请调整筛选或搜索关键字。</p>
+  </section>
+
+
+  <section class="card">
+    <div class="section-head">
+      <h2>失败项现象汇总</h2>
+      <span class="section-meta">共 6 项</span>
+    </div>
+    <ol class="issues"><li><span class="issue-no">1</span><div><strong>TC-S3-04</strong>：封面文件类型仅后端校验，前端选择非图片文件时无提示且生成预览。</div></li><li><span class="issue-no">2</span><div><strong>TC-S3-06 / TC-S3-07</strong>：计划时间线视图未实现，<code>/plans</code> 无时间线入口，<code>/plans/{id}</code> 仅显示静态“时间线视图”标题，无按开始日期的计划/任务节点与列表切换，英文双语入口同样缺失。</div></li><li><span class="issue-no">3</span><div><strong>TC-S3-14</strong>：英文模式下统计页阅读状态饼图图例仍使用中文状态原值。</div></li><li><span class="issue-no">4</span><div><strong>TC-S3-21</strong>：热力图缓存未按分类区分，分类筛选后的热力图数据与未筛选结果一致。</div></li><li><span class="issue-no">5</span><div><strong>TC-S3-25</strong>：必填项为空提交时在后端字段级校验之前返回 422 JSON，未渲染字段级错误提示。</div></li><li><span class="issue-no">6</span><div><strong>TC-S3-28</strong>：首页完成率卡片在 WebSocket 推送后显示全局完成率，未保持当前用户统一统计口径。</div></li></ol>
+  </section>
+
+
+  <section class="card">
+    <div class="section-head"><h2>结论</h2></div>
+    <div class="conclusion">Sprint3 的封面拖拽与预览、看板拖拽及进度联动、模板清理、英文页面文案覆盖、S2-F01~F05 与 F08、S2-F09（round 口径）、S0-R04、S0-R02（非法值字段级提示）、S1-R01、S1-R04（环状图）等 21 项符合验收标准；时间线视图、前端文件类型校验、图表图例英文映射、热力图分类筛选、空必填项字段级提示、首页实时完成率口径共 7 项未通过，已按实际现象记录。</div>
+  </section>
+
+  <footer class="foot">
+    <span>TestMyBookshelf · Sprint3 自动化测试运行报告</span><br>
+    <span>本报告为离线静态 HTML，与 documents/test-report-sprint3.md 内容一致。</span>
+  </footer>
+</div>
+<script>
+(function(){
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#caseTable tbody tr'));
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+  var search = document.getElementById('caseSearch');
+  var hint = document.getElementById('emptyHint');
+  var state = 'all';
+  function apply(){
+    var q = (search && search.value || '').trim().toLowerCase();
+    var visible = 0;
+    rows.forEach(function(row){
+      var okState = state === 'all' || row.getAttribute('data-result') === state;
+      var okText = !q || row.textContent.toLowerCase().indexOf(q) !== -1;
+      var show = okState && okText;
+      row.style.display = show ? '' : 'none';
+      if(show){ visible++; }
+    });
+    if(hint){ hint.hidden = visible !== 0; }
+  }
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      state = btn.getAttribute('data-filter');
+      buttons.forEach(function(b){
+        var active = (b === btn);
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      apply();
+    });
+  });
+  if(search){ search.addEventListener('input', apply); }
+})();
+</script>
+</body>
+</html>
